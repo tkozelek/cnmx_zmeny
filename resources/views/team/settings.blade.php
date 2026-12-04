@@ -332,6 +332,8 @@
                 @endif
             </section>
 
+            <livewire:member-signup-ranking />
+
         </div>
     </div>
 </x-layout>

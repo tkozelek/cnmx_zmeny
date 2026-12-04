@@ -893,6 +893,11 @@ span.flatpickr-weekday {
 }
 
 
+/* Range picker (Správa kina): how to pick a range. */
+.range-picker-hint {
+    @apply m-0 mt-3 max-w-[18rem] border-t border-neutral-800 px-1 pt-3 text-center text-xs text-neutral-400;
+}
+
 /* Week picker footer: what the colours mean, and a way back to the current week. */
 .week-picker-footer {
     @apply mt-3 flex flex-col gap-2.5 border-t border-neutral-800 px-1 pt-3;

@@ -526,6 +526,72 @@ document.addEventListener('alpine:init', () => {
             this.picker?.destroy();
         }
     }));
+
+    // Správa kina: a popup range for the sign-up ranking. The Livewire component owns the range,
+    // the calendar only mirrors it and reports a finished pick.
+    Alpine.data('signupRangePicker', (maxDate) => ({
+        picker: null,
+        isOpen: false,
+        async init() {
+            const flatpickr = await loadFlatpickr();
+            if (!this.$refs.pickerInput?.isConnected) return;
+            const self = this;
+            this.picker = flatpickr(this.$refs.pickerInput, {
+                mode: 'range',
+                disableMobile: true,
+                dateFormat: 'Y-m-d',
+                defaultDate: [this.$wire.from, this.$wire.to],
+                maxDate,
+                position: 'below center',
+                positionElement: this.$refs.triggerButton,
+                onReady: (_dates, _str, fp) => {
+                    makeMonthArrowsButtons(fp);
+                    describeDayStates(fp);
+                    fp.monthsDropdownContainer?.setAttribute('aria-label', 'Mesiac');
+                    fp.currentYearElement?.setAttribute('aria-label', 'Rok');
+                    fp.calendarContainer.setAttribute('role', 'dialog');
+                    fp.calendarContainer.setAttribute('aria-label', 'Výber obdobia');
+
+                    const hint = document.createElement('p');
+                    hint.className = 'range-picker-hint';
+                    hint.textContent = 'Klikni na prvý a posledný deň. Jeden deň = klikni naň dvakrát.';
+                    fp.calendarContainer.appendChild(hint);
+                },
+                onOpen: (_dates, _str, fp) => {
+                    self.isOpen = true;
+                    requestAnimationFrame(() => (fp.selectedDateElem || fp.todayDateElem || fp.days.querySelector('.flatpickr-day'))?.focus());
+                },
+                onClose: (_dates, _str, fp) => {
+                    self.isOpen = false;
+                    requestAnimationFrame(() => {
+                        const focused = document.activeElement;
+                        if (focused === self.$refs.pickerInput || focused === document.body || fp.calendarContainer.contains(focused)) {
+                            self.$refs.triggerButton?.focus();
+                        }
+                    });
+                },
+                onDayCreate: (_dates, _str, _fp, dayElem) => nameDay(dayElem),
+                onMonthChange: (_dates, _str, fp) => describeDayStates(fp),
+                onYearChange: (_dates, _str, fp) => describeDayStates(fp),
+                onChange: (selectedDates, _str, fp) => {
+                    describeDayStates(fp);
+                    if (selectedDates.length !== 2) return;
+                    self.$wire.setRange(toIsoDate(selectedDates[0]), toIsoDate(selectedDates[1]));
+                },
+            });
+
+            // A preset button moved the range: the calendar follows without re-firing onChange.
+            const follow = () => this.picker?.setDate([this.$wire.from, this.$wire.to], false);
+            this.$wire.$watch('from', follow);
+            this.$wire.$watch('to', follow);
+        },
+        open() {
+            this.picker?.open();
+        },
+        destroy() {
+            this.picker?.destroy();
+        },
+    }));
 });
 
 /**
