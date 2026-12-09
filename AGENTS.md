@@ -171,7 +171,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 This repository contains **CNMX Zmeny**, a multi-tenant shift-scheduling system for cinema staff built on Laravel 13, Livewire 4, Filament 5 (/platform), Tailwind CSS v3, and Spatie Permission (teams mode).
 
 - **`app/`, `routes/`, `resources/`, `database/`, `tests/`**: The modern multi-tenant Laravel 13 application backend and views.
-- **`_planning/`**: Comprehensive specifications, architecture decision records, handoff notes, and implementation roadmaps for the application rewrite.
 
 ## Single-Database Multi-Tenancy Architecture
 
@@ -183,12 +182,7 @@ This repository contains **CNMX Zmeny**, a multi-tenant shift-scheduling system 
 
 ## Where Notes and Plans Live
 
-Read these before altering multi-tenancy, database schema, authorization, or design system components:
-
-- **`_planning/README.md`**: Index and core decisions.
-- **`_planning/20-schema-rework-handoff.md`**: Authoritative database schema definition.
-- **`_planning/21-backend-rewrite-progress.md`**: As-built backend, Livewire components, routes, and test status.
-- **`_planning/19-design-system.md`**: Design system tokens (Slate dark mode `slate-950` / `slate-900`, Indigo primary, touch targets ≥44px).
+Specifications and handoff notes (`_planning/`) live only on the `feature/bootstrap` branch. `CACHING.md` lists every cache key.
 
 ## Essential Commands
 

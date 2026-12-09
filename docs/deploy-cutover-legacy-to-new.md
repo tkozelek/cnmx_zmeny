@@ -16,7 +16,7 @@ Rollback = point the docroot back at the legacy app.
  rehearse import        → count table → switch docroot → smoke → super admin, cron      legacy DB, clean up
 ```
 
-Background and the data mapping: `_planning/27-legacy-data-migration.md`.
+Background and the data mapping: `_planning/27-legacy-data-migration.md` (on the `feature/bootstrap` branch).
 
 ---
 
