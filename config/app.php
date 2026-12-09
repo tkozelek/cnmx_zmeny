@@ -1,7 +1,14 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\AuthServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\RouteServiceProvider;
+use App\Providers\ViewServiceProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
+use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\ExcelServiceProvider;
 
 return [
 
@@ -17,7 +24,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Cinemax Zmeny'),
 
     /*
     |--------------------------------------------------------------------------
@@ -58,7 +65,23 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    /*
+    | Read by App\Http\Middleware\TrustProxies. Lives here, not in an env() call there,
+    | because env() returns null once `config:cache` has run.
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'asset_url' => env('ASSET_URL'),
+
+    /*
+    | Shared basic-auth gate for a non-production copy (see RequirePreviewAuth). Leave both unset
+    | in production.
+    */
+
+    'preview_auth' => [
+        'user' => env('PREVIEW_AUTH_USER'),
+        'password' => env('PREVIEW_AUTH_PASSWORD'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -164,14 +187,12 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
-        // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
-        App\Providers\SearchServiceProvider::class,
-        \Maatwebsite\Excel\ExcelServiceProvider::class,
-        App\Providers\ViewServiceProvider::class,
+        AppServiceProvider::class,
+        AuthServiceProvider::class,
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+        ExcelServiceProvider::class,
+        ViewServiceProvider::class,
     ])->toArray(),
 
     /*
@@ -187,7 +208,7 @@ return [
 
     'aliases' => Facade::defaultAliases()->merge([
         // 'Example' => App\Facades\Example::class,
-        'Excel' => \Maatwebsite\Excel\Excel::class,
+        'Excel' => Excel::class,
     ])->toArray(),
 
 ];

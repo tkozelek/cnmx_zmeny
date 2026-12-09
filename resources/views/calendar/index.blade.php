@@ -1,82 +1,178 @@
-<x-layout :title="$title">
-    @if(isset($days) && count($days) != 0)
-        @if(auth()->user()->hasRole(config('constants.roles.admin')))
-            @include('partials._adminbutton')
-        @else
-            @include('partials._nonadminbutton')
-        @endif
-        <x-date :week="$week" />
-        <section class="md:container mx-auto">
-            <div class="text-center mb-2">
-                @include('partials._toggle')
-                @include('partials._extratext')
+@use('App\Support\SlovakDate')
+<x-layout :title="$title" description="Zapíš sa na pracovné zmeny v aktuálnom týždni.">
+    <div class="container mx-auto px-4 py-6 md:px-6 lg:px-8">
+        <div class="flex flex-col gap-6">
+
+            {{-- Centered Header & Week Selector --}}
+            <header class="flex flex-col items-center justify-center gap-3 text-center">
+                <h1 class="sr-only">{{ $title }}</h1>
+
+                <x-date :week-start="$weekStart" :week-end="$weekEnd" :previous="$previousWeek" :next="$nextWeek" :locked="$locked" :locked-week-starts="$lockedWeekStarts ?? []" :picker-options="$weekPickerOptions" />
+
+                @if($locked)
+                    @cannot('lock', \App\Models\Assignment::class)
+                        <p class="text-sm text-neutral-300"><i class="fa-solid fa-lock mr-1.5 text-xs text-neutral-400" aria-hidden="true"></i>Týždeň je zamknutý – zápisy sa už nedajú meniť.</p>
+                    @endcannot
+                @endif
+
+                {{-- Action Buttons Under Week Selector --}}
+                @can('lock', \App\Models\Assignment::class)
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-1" data-print-hide>
+                        @if($hasRozpis && $locked)
+                            <a href="{{ route('rozpis.show', ['date' => $weekStart->toDateString()]) }}"
+                               class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500">
+                                <i class="fa-solid fa-table-list text-xs" aria-hidden="true"></i>
+                                Rozpis
+                            </a>
+                        @endif
+
+                        <form method="POST" action="{{ route($locked ? 'weeks.unlock' : 'weeks.lock', ['date' => $weekStart->toDateString()]) }}"
+                              @if($locked && $rozpisPublished) onsubmit="return confirm('Odomknúť týždeň so zverejneným rozpisom? Rozpis ostane zverejnený a zmeny v ňom sa pošlú brigádnikom.')" @endif>
+                            @csrf
+                            @if($locked)
+                                @method('DELETE')
+                            @endif
+                            <x-submit-button variant="secondary" :busy-label="$locked ? 'Odomykám…' : 'Zamykám…'">
+                                <i class="fa-solid {{ $locked ? 'fa-lock-open' : 'fa-lock' }} mr-2 text-xs text-brand-400" aria-hidden="true"></i>{{ $locked ? 'Odomknúť týždeň' : 'Zamknúť týždeň' }}
+                            </x-submit-button>
+                        </form>
+
+                        <a href="{{ route('schedule.export', ['date' => $weekStart->toDateString()]) }}"
+                           class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900 px-4 text-sm font-semibold text-neutral-100 shadow-sm transition hover:border-brand-500/60 hover:bg-neutral-800 hover:text-white">
+                            <i class="fa-solid fa-file-arrow-down text-xs text-brand-400" aria-hidden="true"></i>
+                            Excel
+                        </a>
+                    </div>
+                @endcan
+
+                @if($rozpisPublished)
+                    <a href="{{ route('rozpis.published', ['date' => $weekStart->toDateString()]) }}" data-print-hide
+                       class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600">
+                        <i class="fa-solid fa-clipboard-list text-xs" aria-hidden="true"></i>
+                        Rozpis zmien
+                    </a>
+                @endif
+            </header>
+
+            {{-- Controls row: toggles on the left, the shared signup note on the right --}}
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-2" data-print-hide>
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <x-names-toggle />
+                    @can('lock', \App\Models\Assignment::class)
+                        <x-names-toggle id="draw_checkbox" label="Zobraziť voľných na losovanie" :checked="false" />
+                    @endcan
+                </div>
+                @unless($locked)
+                    <livewire:extra-note />
+                @endunless
             </div>
-            <div
-                class="text-center grid-flow-row auto-rows-max grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 2xl:grid-cols-7 gap-3">
+
+            {{-- Day cards grid (items-start so columns don't stretch to uniform height) --}}
+            <div @class(['grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7', 'week-compact' => $compactWeek])>
                 @foreach($days as $day)
-                    <x-one-day :day="$day" :locked="$week->locked"/>
+                    <livewire:day-card :date="$day->toDateString()"
+                                       :locked="$locked"
+                                       :absent="$absentDays[$day->toDateString()]"
+                                       :initial-assignments="$weekAssignments->get($day->toDateString(), collect())"
+                                       :available="$available[$day->toDateString()] ?? []"
+                                       :key="'day-'.$day->toDateString()" />
                 @endforeach
             </div>
-            @if(isset($userCount) && count($userCount) != 0)
-                <div class="mt-10 md:mt-12 mb-8">
-                    <h3 class="text-lg sm:text-xl font-semibold text-slate-100 mb-4">Prehľad počtu zapísaných</h3>
-                    <div class="bg-slate-800 shadow-xl rounded-lg overflow-hidden max-w-md mx-auto sm:mx-0">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left text-slate-300">
-                                <thead class="text-xs text-slate-200 uppercase bg-slate-700/60">
-                                <tr>
-                                    <th scope="col" class="px-4 py-3 font-medium">Meno</th>
-                                    <th scope="col" class="px-4 py-3 font-medium text-center">Počet</th>
-                                </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-700">
-                                @foreach($userCount as $user)
-                                    <tr class="hover:bg-slate-700/40 transition-colors duration-150">
-                                        <td class="px-4 py-3 font-medium text-slate-100">{{ $user }}</td>
-                                        <td class="px-4 py-3 text-center">{{ $user->count }}</td>
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                            </table>
+
+            {{-- Bottom Insights Section (Signup Summary & Absences) --}}
+            @if($canViewSummary || $absences->isNotEmpty())
+                <div class="grid grid-cols-1 {{ ($canViewSummary && $absences->isNotEmpty()) ? 'lg:grid-cols-12' : '' }} gap-6 pt-3 items-start">
+                    @if($canViewSummary)
+                        <div class="{{ $absences->isNotEmpty() ? 'lg:col-span-5 xl:col-span-5' : 'w-full max-w-2xl' }}">
+                            <livewire:signup-summary :week-start="$weekStart->toDateString()" :key="'summary-'.$weekStart->toDateString()" />
                         </div>
-                    </div>
+                    @endif
+
+                    @if($absences->isNotEmpty())
+                        <div class="{{ $canViewSummary ? 'lg:col-span-7 xl:col-span-7' : 'w-full' }}">
+                            <section class="rounded-lg border border-neutral-800 bg-neutral-900 shadow-sm overflow-hidden flex flex-col">
+                                {{-- Card Header --}}
+                                <div class="px-4 py-3 border-b border-neutral-800 bg-neutral-950 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <i class="fa-solid fa-calendar-xmark text-neutral-400 text-xs shrink-0"></i>
+                                        <div>
+                                            <h2 class="text-sm font-semibold text-neutral-100 truncate">Absencie v&nbsp;tomto týždni</h2>
+                                        </div>
+                                    </div>
+
+                                    <span class="text-xs text-neutral-400 shrink-0">
+                                        {{ $absenceCountLabel }}
+                                    </span>
+                                </div>
+
+                                {{-- Scrollable Table with Sticky Header --}}
+                                <div class="relative lg:max-h-[380px] lg:overflow-y-auto custom-scrollbar">
+                                    <table class="w-full text-left text-sm text-neutral-300">
+                                        <thead class="sticky top-0 z-10 border-b border-neutral-800 bg-neutral-950 text-xs font-medium uppercase tracking-wider text-neutral-400">
+                                            <tr>
+                                                <th class="px-4 py-2">Meno</th>
+                                                <th class="px-4 py-2">Trvanie</th>
+                                                <th class="px-4 py-2 hidden sm:table-cell">Dôvod</th>
+                                                <th class="px-4 py-2 text-right hidden md:table-cell">Nahlásené</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-neutral-800">
+                                            @foreach($absences as $absence)
+                                                <tr @class([
+                                                    'transition-colors duration-150',
+                                                    'bg-neutral-800/40' => $absence->user_id === $viewerId,
+                                                    'hover:bg-neutral-800/60' => true,
+                                                ])>
+                                                    <td class="px-4 py-2.5 min-w-0">
+                                                        <div class="flex items-center gap-2">
+                                                            <span class="truncate text-sm {{ $absence->user_id === $viewerId ? 'text-white font-semibold' : 'text-neutral-200' }}">
+                                                                {{ $absence->user }}
+                                                            </span>
+                                                            @if($absence->user_id === $viewerId)
+                                                                <span class="text-xs text-neutral-400">(ja)</span>
+                                                            @endif
+                                                        </div>
+                                                        @if($absence->reason)
+                                                            <p class="sm:hidden text-xs text-neutral-400 mt-0.5 truncate">
+                                                                {{ $absence->reason }}
+                                                            </p>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-4 py-2.5 whitespace-nowrap">
+                                                        <span class="text-xs text-neutral-200 font-medium">
+                                                            {{ SlovakDate::short($absence->date_from) }}
+                                                            @if($absence->isOpenEnded())
+                                                                <span class="ml-1 text-neutral-400">– trvalá</span>
+                                                            @elseif($absence->date_to && ! $absence->date_to->equalTo($absence->date_from))
+                                                                – {{ SlovakDate::short($absence->date_to) }}
+                                                            @endif
+                                                        </span>
+                                                        @if($absence->isRecurring())
+                                                            <span class="block text-xs text-brand-300">{{ $absence->recurrenceLabel() }}</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-4 py-2.5 hidden sm:table-cell max-w-xs">
+                                                        @if($absence->reason)
+                                                            <span class="text-xs text-neutral-300 truncate block" title="{{ $absence->reason }}">
+                                                                {{ $absence->reason }}
+                                                            </span>
+                                                        @else
+                                                            <span class="text-xs text-neutral-400">–</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-4 py-2.5 text-right whitespace-nowrap hidden md:table-cell text-xs text-neutral-400">
+                                                        {{ SlovakDate::dateTime($absence->created_at) }}
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        </div>
+                    @endif
                 </div>
             @endif
-
-            @if(isset($absences) && count($absences) != 0)
-                <div class="mt-10 md:mt-12 mb-8">
-                    <h3 class="text-lg sm:text-xl font-semibold text-slate-100 mb-4">Absencie v aktuálnom týždni</h3>
-                    <div class="bg-slate-800 shadow-xl rounded-lg overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left text-slate-300">
-                                <thead class="text-xs text-slate-200 uppercase bg-slate-700/60">
-                                <tr>
-                                    <th scope="col" class="px-6 py-3 font-medium">Meno</th>
-                                    <th scope="col" class="px-6 py-3 font-medium">Začiatok</th>
-                                    <th scope="col" class="px-6 py-3 font-medium">Koniec</th>
-                                    <th scope="col" class="px-6 py-3 font-medium">Vytvorené</th>
-                                    <th scope="col" class="px-6 py-3 font-medium">Dôvod</th>
-                                </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-700">
-                                @foreach($absences as $absence)
-                                    <tr class="hover:bg-slate-700/40 transition-colors duration-150">
-                                        <td class="px-6 py-3 font-medium text-slate-100">{{ $absence->user }}</td>
-                                        <td class="px-6 py-3 whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_from, 'd.m') }}</td>
-                                        <td class="px-6 py-3 whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_to, 'd.m') }}</td>
-                                        <td class="px-6 py-3 whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->created_at, 'd.m H:i') }}</td>
-                                        <td class="px-6 py-3">{{ $absence->popis }}</td>
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            @endif
-        </section>
-    @else
-        <p>no found</p>
-    @endif
-
+        </div>
+    </div>
 </x-layout>

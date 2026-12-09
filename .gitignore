@@ -1,6 +1,9 @@
 /.phpunit.cache
 /node_modules
 /public/build
+/public/css/filament
+/public/fonts/filament
+/public/js/filament
 /public/hot
 /public/storage
 /storage/*.key
@@ -34,3 +37,19 @@ phpunit.xml
 
 # useless
 satisfiable
+
+# Claude Code (skills + CLAUDE.md are committed; local state is not)
+/.claude/settings.local.json
+/.claude/scheduled_tasks.lock
+
+# Agents
+/.agents/
+
+# Session handoff notes - local only, several agents write here, not meant for shared history
+/_planning/sessions/
+
+# Private notes - personal data, never commit (removed from history 2026-11-04)
+/.claude/handoffs/
+/_planning/sessions/
+/_planning/claude-memory/user-profile.md
+/_planning/claude-memory/user_profile.md

@@ -1,211 +1,196 @@
-<x-layout>
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-5">
+<x-layout title="Absencie" description="Nahlás a spravuj svoje absencie.">
+    @push('head')
+        @rappasoftTableStyles
+        @rappasoftTableThirdPartyStyles
+        @rappasoftTableScripts
+        @rappasoftTableThirdPartyScripts
+    @endpush
 
-        <div class="flex justify-end mb-2">
-            <button data-modal-target="add-absence-modal" data-modal-toggle="add-absence-modal"
-                    class="inline-flex items-center px-5 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-500 hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-indigo-500 transition-colors duration-150"
+    <div
+        x-data="absenceRangePicker(@js(old('date_from', $firstAllowedDay)), @js(old('date_to', $firstAllowedDay)), @js($errors->any() || $openDialog), @js($minDate), @js($repeat))"
+        x-init="$nextTick(() => initFlatpickr())"
+        {{-- Back from the next page restores this one from bfcache with the button still disabled. --}}
+        @pageshow.window="sending = false"
+        class="container mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-8"
+    >
+
+        <x-page-header icon="fa-calendar-days" title="Absencie" subtitle="Dni, kedy nemôžeš pracovať.">
+            @can('create', App\Models\Absence::class)
+            <button @click="openModal = true"
+                    aria-haspopup="dialog"
+                    :aria-expanded="openModal.toString()"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg text-neutral-900 bg-neutral-100 hover:bg-white transition focus:outline-none shadow-md"
                     type="button">
-                <i class="fa-solid fa-plus mr-2 mt-1.5 h-5 w-5" aria-hidden="true"></i> Pridať absenciu
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i> Pridať absenciu
             </button>
-        </div>
+            @endcan
+        </x-page-header>
 
-        <div id="add-absence-modal" tabindex="-1" aria-hidden="true"
-             class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
-            <div class="relative p-4 w-full max-w-lg h-full md:h-auto">
-                <div class="relative bg-slate-800 rounded-xl shadow-2xl">
-                    <div class="flex items-center justify-between p-5 border-b border-slate-700 rounded-t-xl">
-                        <h3 class="text-xl font-semibold text-slate-100">
-                            Pridať absenciu
-                        </h3>
-                        <button type="button"
-                                class="text-slate-400 bg-transparent hover:bg-slate-600 hover:text-slate-100 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center transition-colors duration-150"
-                                data-modal-hide="add-absence-modal">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                      clip-rule="evenodd"></path>
-                            </svg>
-                            <span class="sr-only">Zavrieť okno</span>
-                        </button>
-                    </div>
-                    <div class="p-5 pt-0.5">
-                        <form class="space-y-6" action="{{url('/dovolenka/save')}}" method="post">
-                            <input type="hidden" name="form_token" value="{{ session()->get('form_token') }}">
-                            @csrf
-                            @include('partials._datepicker')
-                            <div>
-                                <label for="popis" class="block mb-2 text-sm font-medium text-slate-200">Dôvod absencie</label>
-                                <input type="text" value="{{old('popis')}}" name="popis" id="popis"
-                                       class="bg-slate-700 border border-slate-600 text-slate-100 placeholder-slate-400 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-3 transition-colors duration-150"
-                                       placeholder="Napr. dovolenka, lekár, atď.">
-                                @error('popis')
-                                <p class="text-red-400 text-xs mt-2">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <button type="submit"
-                                    class="w-full text-white bg-indigo-500 hover:bg-indigo-600 focus:ring-4 focus:outline-none focus:ring-indigo-500/50 font-medium rounded-lg text-sm px-5 py-3 text-center uppercase tracking-wider transition-colors duration-150">
-                                Odoslať žiadosť
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {{-- Add Absence Alpine Modal Component with x-teleport to body --}}
+        <template x-teleport="body">
+            <div
+                x-cloak
+                x-show="openModal"
+                @keydown.escape.window="openModal = false"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+                {{-- .self, not .away on the dialog: the date picker lives outside the dialog in the DOM, so
+                     changing its month counted as an outside click and closed the whole form. --}}
+                @click.self="openModal = false"
+            >
+                <div x-trap="openModal"
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="modal-absence-title"
+                     class="relative w-full max-w-lg rounded-lg border border-neutral-800 bg-neutral-900 shadow-xl overflow-hidden my-auto">
 
-        @if(isset($absences) && count($absences) > 0)
-            <section class="mb-6">
-                <h2 class="text-2xl font-semibold text-slate-100 mb-2 tracking-tight">Tvoje absencie</h2>
-                <div class="bg-slate-800 shadow-xl rounded-lg overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-slate-300">
-                            <thead class="text-xs text-slate-200 uppercase bg-slate-700/50">
-                            <tr>
-                                <x-table-cell-header class="">Začiatok</x-table-cell-header>
-                                <x-table-cell-header class="">Koniec</x-table-cell-header>
-                                <x-table-cell-header class="">Dôvod</x-table-cell-header>
-                                <x-table-cell-header class=" text-center">Akcie</x-table-cell-header>
-                            </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-700">
-                            @foreach($absences as $absence)
-                                <tr class="hover:bg-slate-700/30 transition-colors duration-150">
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_from, 'd.m.Y') }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_to, 'd.m.Y') }}</x-table-cell>
-                                    <x-table-cell class=" max-w-xs truncate" title="{{ $absence->popis }}"> {{ $absence->popis }}</x-table-cell>
-                                    <x-table-cell class="!py-2 text-center">
-                                        @if(!$absence->date_canceled && $absence->date_to >= \Carbon\Carbon::now()->format('Y-m-d'))
-                                            <form action="{{ route('holiday.end', $absence->id) }}" method="POST" class="inline-block">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="p-2 rounded-md text-amber-400 hover:text-amber-300 bg-amber-900 hover:bg-amber-900/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-amber-500 transition-all duration-150" title="Zrušiť absenciu">
-                                                    <i class="fa-solid fa-xmark fa-fw" aria-hidden="true"></i>
-                                                    <span class="sr-only">Zrušiť</span>
-                                                </button>
-                                            </form>
-                                        @elseif(now() >= $absence->date_to->addWeek())
-                                            <form action="{{ route('holiday.destroy', $absence->id) }}" method="POST" class="inline-block">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="p-2 rounded-md bg-red-500 text-red-400 hover:text-red-300 hover:bg-red-900/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-red-500 transition-all duration-150" title="Vymazať absenciu">
-                                                    <i class="fa-solid fa-trash fa-fw" aria-hidden="true"></i>
-                                                    <span class="sr-only">Vymazať</span>
-                                                </button>
-                                            </form>
-                                        @else
-                                            <span class="text-xs italic text-slate-500">Neaktívne</span>
-                                        @endif
-                                    </x-table-cell>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
+                {{-- Header --}}
+                <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-800 bg-neutral-950">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-plus text-brand-400 text-lg"></i>
+                        <h2 id="modal-absence-title" class="text-lg font-bold text-neutral-100">Pridať absenciu</h2>
                     </div>
-                </div>
-            </section>
-        @endif
-
-        @if(isset($active) && count($active) > 0)
-            <section class="mb-6">
-                <h2 class="text-2xl font-semibold text-slate-100 mb-2 mt-5 tracking-tight">
-                    <span class="text-green-500">Aktívne</span> absencie všetkých zamestnancov
-                </h2>
-                <div class="bg-slate-800 shadow-xl rounded-lg overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-slate-300">
-                            <thead class="text-xs text-slate-200 uppercase bg-slate-700/50">
-                            <tr>
-                                <x-table-cell-header class="">Meno</x-table-cell-header>
-                                <x-table-cell-header class="">Začiatok</x-table-cell-header>
-                                <x-table-cell-header class="">Koniec</x-table-cell-header>
-                                <x-table-cell-header class="">Vytvorené</x-table-cell-header>
-                                <x-table-cell-header class="">Dôvod</x-table-cell-header>
-                            </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-700">
-                            @foreach($active as $absence)
-                                <tr class="hover:bg-slate-700/30 transition-colors duration-150">
-                                    <x-table-cell class=" whitespace-nowrap font-medium text-slate-100">{{ $absence->user }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_from, 'd.m.Y') }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_to, 'd.m.Y') }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->created_at, 'd.m.Y H:i:s') }}</x-table-cell>
-                                    <x-table-cell class=" max-w-xs truncate" title="{{ $absence->popis }}"> {{ $absence->popis }}</x-table-cell>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-        @endif
-
-        @if(isset($inactive) && count($inactive) > 0)
-            <section class="mb-6">
-                <h2 class="text-2xl font-semibold text-slate-100 mb-2 mt-5 tracking-tight">
-                    <span class="text-red-500">Vypršané</span> absencie všetkých zamestnancov
-                </h2>
-                <div class="bg-slate-800 shadow-xl rounded-lg overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-slate-300">
-                            <thead class="text-xs text-slate-200 uppercase bg-slate-700/50">
-                            <tr>
-                                <x-table-cell-header class="">Meno</x-table-cell-header>
-                                <x-table-cell-header class="">Začiatok</x-table-cell-header>
-                                <x-table-cell-header class="">Koniec</x-table-cell-header>
-                                <x-table-cell-header class="">Vytvorené</x-table-cell-header>
-                                <x-table-cell-header class="">Dôvod</x-table-cell-header>
-                                <x-table-cell-header class=" text-center">Akcie</x-table-cell-header>
-                            </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-700">
-                            @foreach($inactive as $absence)
-                                <tr class="hover:bg-slate-700/30 transition-colors duration-150">
-                                    <x-table-cell class="whitespace-nowrap font-medium text-slate-100">{{ $absence->user }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_from, 'd.m.Y') }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->date_to, 'd.m.Y') }}</x-table-cell>
-                                    <x-table-cell class=" whitespace-nowrap">{{ App\Helpers::getDateFromAttribute($absence->created_at, 'd.m.Y H:i:s') }}</x-table-cell>
-                                    <x-table-cell class=" max-w-xs truncate" title="{{ $absence->popis }}"> {{ $absence->popis }}</x-table-cell>
-                                    <x-table-cell class="!py-3 text-center">
-                                        <form action="{{ route('holiday.destroy', $absence->id) }}" method="POST" class="inline-block">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="p-2 rounded-md bg-red-500 text-red-200 hover:text-red-300 hover:bg-red-900/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-red-500 transition-all duration-150" title="Vymazať absenciu">
-                                                <i class="fa-solid fa-trash fa-fw" aria-hidden="true"></i>
-                                                <span class="sr-only">Vymazať</span>
-                                            </button>
-                                        </form>
-                                    </x-table-cell>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    @if ($inactive->hasPages())
-                        <div class="p-6 border-t border-slate-700 bg-slate-800">
-                            {{ $inactive->links('vendor.pagination.tailwind') }}
-                        </div>
-                    @endif
-                </div>
-            </section>
-        @endif
-
-        @if((!isset($absences) || count($absences) == 0))
-            <div class="text-center py-12 bg-slate-800 rounded-lg shadow-xl">
-                <svg class="mx-auto h-12 w-12 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <h3 class="mt-2 text-lg font-medium text-slate-300">Žiadne absencie</h3>
-                <p class="mt-1 text-sm text-slate-400">
-                    Momentálne tu nie sú žiadne záznamy o absenciách.
-                </p>
-                <div class="mt-6">
-                    <button data-modal-target="add-absence-modal" data-modal-toggle="add-absence-modal"
-                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-indigo-500 transition-colors duration-150"
-                            type="button">
-                        <i class="fa-solid fa-plus -ml-1 mr-2 h-5 w-5" aria-hidden="true"></i>
-                        Pridať prvú absenciu
+                    <button @click="openModal = false" type="button" aria-label="Zatvoriť okno" class="text-neutral-400 hover:text-white rounded-lg p-1.5 transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
+
+                {{-- Form --}}
+                <form action="{{ route('absences.store') }}" method="POST" class="p-6 space-y-5" @submit="setTimeout(() => sending = true)">
+                    @csrf
+
+                    <x-error-summary id="absence-errors" title="Absenciu sa nepodarilo uložiť:" :fields="$errorFields" />
+
+                    <input type="hidden" name="date_from" :value="dateFrom">
+                    <input type="hidden" name="date_to" :value="dateTo">
+
+                    <fieldset>
+                        <legend class="sr-only">Typ absencie</legend>
+                        <div class="grid grid-cols-2 gap-1 rounded-lg border border-neutral-800 bg-neutral-950 p-1">
+                            <label>
+                                <input type="radio" name="recurring" value="0" x-model.boolean="recurring" class="peer sr-only">
+                                <span class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-semibold text-neutral-400 transition hover:text-neutral-200 peer-checked:bg-neutral-800 peer-checked:text-white peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400">
+                                    <i class="fa-solid fa-calendar-days text-xs" aria-hidden="true"></i> Jednorazová
+                                </span>
+                            </label>
+                            <label>
+                                <input type="radio" name="recurring" value="1" x-model.boolean="recurring" class="peer sr-only">
+                                <span class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-semibold text-neutral-400 transition hover:text-neutral-200 peer-checked:bg-neutral-800 peer-checked:text-white peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400">
+                                    <i class="fa-solid fa-repeat text-xs" aria-hidden="true"></i> Každý týždeň
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div x-show="recurring" x-cloak>
+                        <fieldset>
+                            <legend class="mb-2 text-sm font-semibold text-neutral-200">
+                                Ktorý deň <span class="text-rose-400" aria-hidden="true">*</span>
+                            </legend>
+                            <div class="grid grid-cols-7 gap-1.5">
+                                @foreach($weekdays as $value => $weekday)
+                                    <label>
+                                        <input type="radio"
+                                               id="absence-weekday-{{ $value }}"
+                                               name="day_of_week"
+                                               value="{{ $value }}"
+                                               x-model.number="dayOfWeek"
+                                               class="peer sr-only"
+                                               :disabled="!recurring"
+                                               :required="recurring">
+                                        <span class="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800 text-sm font-semibold text-neutral-300 transition hover:border-neutral-500 peer-checked:border-brand-400 peer-checked:bg-brand-500/15 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400">
+                                            <span aria-hidden="true">{{ $weekday['short'] }}</span>
+                                            <span class="sr-only">{{ $weekday['name'] }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    {{-- Flatpickr Range Select: the days of a one-off absence, or the period of a weekly one --}}
+                    <div>
+                        <label for="absence-range" class="block mb-2 text-sm font-semibold text-neutral-200">
+                            <span x-text="recurring ? 'Obdobie' : 'Dni absencie'">Dni absencie</span> <span class="text-rose-400" aria-hidden="true">*</span>
+                        </label>
+                        <input x-ref="rangeInput" type="text" placeholder="Vyber rozsah dátumov…" aria-label="Dni absencie" class="w-full rounded-lg border border-neutral-500 bg-neutral-800 px-3.5 py-2.5 text-base sm:text-sm text-neutral-100 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none cursor-pointer">
+                        <p id="absence-range-hint" class="text-xs text-neutral-400 mt-1">
+                            <span x-show="!recurring">Klikni na prvý a&nbsp;posledný deň. Jeden deň = klikni naň dvakrát.</span>
+                            <span x-show="recurring" x-cloak>Klikni na prvý a&nbsp;posledný deň obdobia.</span>
+                            @if($deadlineLabel)
+                                Nahlás aspoň {{ $deadlineLabel }} vopred.
+                            @endif
+                        </p>
+                    </div>
+
+                    <p x-show="recurring" x-cloak class="flex items-start gap-2 rounded-lg border border-brand-500/30 bg-brand-500/10 px-3.5 py-2.5 text-sm text-brand-200" aria-live="polite">
+                        <i class="fa-solid fa-repeat mt-0.5 text-xs" aria-hidden="true"></i>
+                        <span x-text="recurrenceSummary"></span>
+                    </p>
+
+                    {{-- Required Reason --}}
+                    <div>
+                        <label for="reason" class="block mb-2 text-sm font-semibold text-neutral-200">
+                            Dôvod <span class="text-rose-400" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="reason"
+                            name="reason"
+                            value="{{ old('reason') }}"
+                            required
+                            maxlength="500"
+                            @error('reason') aria-invalid="true" aria-describedby="absence-errors" @enderror
+                            :placeholder="recurring ? 'Napr. škola' : 'Napr. dovolenka, skúškové…'"
+                            class="w-full rounded-lg border border-neutral-500 bg-neutral-800 px-3.5 py-2.5 text-base sm:text-sm text-neutral-100 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none"
+                        >
+                    </div>
+
+                    {{-- Action Buttons --}}
+                    <div class="flex items-center justify-end gap-3 pt-3 border-t border-neutral-800">
+                        <button @click="openModal = false" type="button" class="px-4 py-2.5 text-sm font-semibold text-neutral-300 hover:text-white rounded-lg hover:bg-neutral-800 transition">
+                            Zrušiť
+                        </button>
+                        {{-- Until the calendar has loaded, the hidden dates are only the defaults. --}}
+                        <button type="submit" :disabled="sending || ! picker || (recurring && dateFrom === dateTo)" class="px-5 py-2.5 text-sm font-semibold text-neutral-900 bg-neutral-100 hover:bg-white rounded-lg transition disabled:opacity-60">
+                            Nahlásiť absenciu
+                        </button>
+                    </div>
+                </form>
             </div>
-        @endif
+        </div>
+        </template>
+
+
+        {{-- 1. Table visible strictly to MANAGERS and ADMINS: Všetky absencie brigádnikov --}}
+        @can('viewAny', App\Models\Absence::class)
+            <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-users text-brand-400 text-base"></i>
+                    <h2 class="text-lg font-bold text-neutral-100">Všetky absencie brigádnikov</h2>
+                </div>
+                <livewire:absences-data-table />
+            </div>
+        @endcan
+
+        {{-- 2. Table visible to EVERYONE: Moje absencie --}}
+        <div class="space-y-3 @can('viewAny', App\Models\Absence::class) pt-6 border-t border-neutral-800 @endcan">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-user-clock text-brand-400 text-base"></i>
+                <h2 class="text-lg font-bold text-neutral-100">Moje absencie</h2>
+            </div>
+            @if($hasOwnAbsences)
+                <livewire:my-absences-data-table />
+            @else
+                <x-empty-state icon="fa-umbrella-beach" message="Zatiaľ nemáš nahlásenú žiadnu absenciu.">
+                    Keď nebudeš môcť prísť, nahlás to vopred – manažér to uvidí pri týždni.
+                </x-empty-state>
+            @endif
+        </div>
     </div>
 </x-layout>

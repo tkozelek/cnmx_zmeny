@@ -4,12 +4,20 @@ namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\HtmlString;
 
-class AddUserResetPassword extends ResetPassword
+/** Queued: an SMTP outage no longer fails the manager's "add user" request - the worker retries. */
+class AddUserResetPassword extends ResetPassword implements ShouldQueue
 {
     use Queueable;
+
+    /** An SMTP hiccup must not lose the invite for good. */
+    public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [60, 300];
 
     /**
      * Create a new notification instance.
@@ -30,14 +38,13 @@ class AddUserResetPassword extends ResetPassword
         ], false));
 
         return (new MailMessage)
-            ->subject('Cine-max zmeny | Bol ti vytvorený účet')
-            ->greeting('Ahoj!')
-            ->line('Tento e-mail ti prišiel, lebo vedenie prevádzky ti vygenerovalo účet.')
-            ->line('Prosíme ťa, aby si si zmenil heslo čo najskôr. Platnosť e-mailu je 24 hodín.')
-            ->action('Zmeniť heslo', $url)
-            ->line('Tento odkaz ma krátku časovú platnosť. (24 hodín)')
-            ->line('Ak si si túto žiadosť nevyžiadal, nemusíš nič robiť.')
-            ->salutation(new HtmlString('S pozdravom, <br>'.config('app.name').' '));
+            ->subject('Cinemax Zmeny | Vytvorenie účtu')
+            ->greeting('Ahoj,')
+            ->line('Manažér kina ti vytvoril účet v aplikácii Cinemax Zmeny.')
+            ->line('Registráciu dokončíš tak, že si tlačidlom nižšie nastavíš vlastné heslo. Odkaz platí 24 hodín.')
+            ->action('Nastaviť heslo', $url)
+            ->line('Ak tento e-mail nečakáš, pokojne ho ignoruj.')
+            ->salutation(new HtmlString('S pozdravom,<br><strong>Cinemax Zmeny</strong>'));
     }
 
     /**

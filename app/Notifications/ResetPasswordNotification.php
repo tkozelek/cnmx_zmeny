@@ -4,13 +4,21 @@ namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\HtmlString;
 
-class ResetPasswordNotification extends ResetPassword
+/** Queued: sent inline, the reply for a registered address took noticeably longer than for an unknown one. */
+class ResetPasswordNotification extends ResetPassword implements ShouldQueue
 {
     use Queueable;
+
+    /** An SMTP hiccup must not lose a verification or reset link for good. */
+    public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [60, 300];
 
     public $token;
 
@@ -40,13 +48,13 @@ class ResetPasswordNotification extends ResetPassword
         ], false));
 
         return (new MailMessage)
-            ->subject('Cine-max zmeny | Žiadosť o zmenu hesla')
-            ->greeting('Ahoj!')
-            ->line('Tento e-mail ti prišiel lebo sme obdržali žiadosť o zmene hesla pre tvoj účet.')
-            ->action('Resetovať heslo', $url)
-            ->line('Tento odkaz ma krátku časovú platnosť.')
-            ->line('Ak si si túto žiadosť nevyžiadal, nemusíš nič robiť.')
-            ->salutation(new HtmlString('S pozdravom, <br>'.config('app.name').' '));
+            ->subject('Cinemax Zmeny | Zmena hesla')
+            ->greeting('Ahoj,')
+            ->line('Dostali sme žiadosť o zmenu hesla k tvojmu účtu v Cinemax Zmeny.')
+            ->action('Nastaviť nové heslo', $url)
+            ->line('Odkaz platí '.config('auth.passwords.users.expire').' minút.')
+            ->line('Ak o tejto žiadosti nevieš, tento e-mail ignoruj.')
+            ->salutation(new HtmlString('S pozdravom,<br><strong>Cinemax Zmeny</strong>'));
     }
 
     /**

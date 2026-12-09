@@ -45,6 +45,12 @@ return [
 
     'enabled' => env('PULSE_ENABLED', true),
 
+    // Who may open the dashboard (comma-separated e-mails), see the viewPulse gate.
+    'admins' => array_values(array_filter(array_map(
+        fn (string $email): string => mb_strtolower(trim($email)),
+        explode(',', (string) env('PULSE_ADMIN_EMAILS', '')),
+    ))),
+
     /*
     |--------------------------------------------------------------------------
     | Pulse Storage Driver
@@ -138,7 +144,7 @@ return [
 
     'recorders' => [
         Recorders\CacheInteractions::class => [
-            'enabled' => env('PULSE_CACHE_INTERACTIONS_ENABLED', true),
+            'enabled' => env('PULSE_CACHE_INTERACTIONS_ENABLED', false),
             'sample_rate' => env('PULSE_CACHE_INTERACTIONS_SAMPLE_RATE', 1),
             'ignore' => [
                 ...Pulse::defaultVendorCacheKeys(),
@@ -213,6 +219,10 @@ return [
             'ignore' => [
                 '#^/'.env('PULSE_PATH', 'pulse').'$#', // Pulse dashboard...
                 '#^/telescope#', // Telescope dashboard...
+                // These URLs carry a live reset/verification token - never store them.
+                '#^/zabudnute-heslo/#',
+                '#^/zmena-emailu/#',
+                '#^/overenie-emailu/#',
             ],
         ],
 

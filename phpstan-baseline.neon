@@ -1,0 +1,139 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Property App\\Exports\\WeeklyScheduleExport\:\:\$team is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Exports/WeeklyScheduleExport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Platform/Resources/Teams/RelationManagers/MembersRelationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$team_role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Platform/Resources/Teams/RelationManagers/MembersRelationManager.php
+
+		-
+			message: '#^Method App\\Filament\\Platform\\Resources\\Teams\\RelationManagers\\MembersRelationManager\:\:team\(\) should return App\\Models\\Team but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Platform/Resources/Teams/RelationManagers/MembersRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:hasFeature\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Platform/Resources/Teams/Schemas/TeamForm.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Team\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Platform/Resources/Users/RelationManagers/TeamsRelationManager.php
+
+		-
+			message: '#^Method App\\Filament\\Platform\\Resources\\Users\\RelationManagers\\TeamsRelationManager\:\:user\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Platform/Resources/Users/RelationManagers/TeamsRelationManager.php
+
+		-
+			message: '#^Parameter \#2 \$key of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Assignment\>\:\:pluck\(\) expects string\|null, Illuminate\\Contracts\\Database\\Query\\Expression given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Profile/ProfileController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\MustVerifyEmail\:\:getAuthIdentifier\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Listeners/LogApplicationEvents.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Contracts\\Auth\\Authenticatable\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Listeners/LogApplicationEvents.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$last_login_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$timestamps\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/AbsencesDataTable.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:past\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/AbsencesDataTable.php
+
+		-
+			message: '#^Call to an undefined method Rappasoft\\LaravelLivewireTables\\Views\\Filter\:\:options\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/AbsencesDataTable.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/MyAbsencesDataTable.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:past\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/MyAbsencesDataTable.php
+
+		-
+			message: '#^Call to an undefined method Rappasoft\\LaravelLivewireTables\\Views\\Filter\:\:options\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/MyAbsencesDataTable.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:role\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/UsersDataTable.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Method App\\Services\\RozpisService\:\:history\(\) should return Illuminate\\Support\\Collection\<int, array\{causer\: string, at\: Carbon\\CarbonImmutable, day\: string\|null, changes\: list\<string\>\}\> but returns Illuminate\\Support\\Collection\<int, array\{causer\: string, at\: Carbon\\CarbonImmutable, day\: mixed, changes\: array\<int, string\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/RozpisService.php
+
+		-
+			message: '#^Method App\\Services\\RozpisService\:\:plan\(\) should return Illuminate\\Support\\Collection\<int, array\{date\: Carbon\\CarbonImmutable, dayName\: string, rows\: list\<array\{label\: string, group\: string\|null, time\: string\|null, name\: string\|null, user_id\: int\|null, startsGroup\: bool\}\>, managerRows\: list\<array\{label\: string, group\: string\|null, time\: string\|null, name\: string\|null, user_id\: int\|null\}\>, manager\: string\|null, substitutes\: list\<string\>, eligible\: list\<array\{name\: string, score\: float\}\>, unfilled\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{date\: Carbon\\CarbonImmutable, dayName\: string, rows\: list\<array\<string, mixed\>\>, managerRows\: array\<int, array\{label\: string, group\: string\|null, time\: string\|null, name\: string\|null, user_id\: mixed\}\>, manager\: mixed, substitutes\: array\<int, string\>, eligible\: array\<int, array\{name\: string, score\: float\}\>, unfilled\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/RozpisService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Traits/NotifiesRozpisChange.php

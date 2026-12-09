@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 return [
 
     /*
@@ -40,6 +42,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Separate from `web` so a login at /prihlasenie never skips the panel's TOTP challenge.
+        'platform' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*
@@ -62,7 +70,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\User::class,
+            'model' => User::class,
         ],
 
         // 'users' => [
@@ -99,7 +107,7 @@ return [
         ],
         'add_user' => [
             'provider' => 'users',
-            'table' => 'password_reset_tokens',
+            'table' => 'password_invite_tokens',
             'expire' => 1440,
             'throttle' => 0,
         ],
@@ -117,5 +125,12 @@ return [
     */
 
     'password_timeout' => 10800,
+
+    /*
+    | 2FA for the /platform panel. Only ever false on beta (behind its basic-auth gate) - the panel
+    | sees every cinema's data.
+    */
+
+    'platform_mfa_required' => (bool) env('PLATFORM_MFA_REQUIRED', true),
 
 ];

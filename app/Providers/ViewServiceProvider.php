@@ -2,30 +2,24 @@
 
 namespace App\Providers;
 
-use App\Http\ViewComposers\UnverifiedUserComposerViewComposer;
+use App\Http\ViewComposers\ErrorPageComposer;
+use App\Http\ViewComposers\LayoutComposer;
+use App\Http\ViewComposers\PendingMemberCountComposer;
+use App\Http\ViewComposers\PrivacyComposer;
+use App\Http\ViewComposers\VerifyEmailComposer;
+use App\Http\ViewComposers\WelcomeComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class ViewServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
+    public function boot(): void
     {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
-    public function boot()
-    {
-        // Use a view composer to pass the new user count to the layout view
-        View::composer('layouts.layout', UnverifiedUserComposerViewComposer::class);
+        View::composer('layouts.layout', PendingMemberCountComposer::class);
+        View::composer('layouts.layout', LayoutComposer::class);
+        View::composer(['errors::minimal', 'errors::403', 'errors::429'], ErrorPageComposer::class);
+        View::composer('welcome.welcome', WelcomeComposer::class);
+        View::composer('privacy.index', PrivacyComposer::class);
+        View::composer('users.verify-email', VerifyEmailComposer::class);
     }
 }

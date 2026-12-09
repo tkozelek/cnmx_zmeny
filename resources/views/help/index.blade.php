@@ -1,147 +1,150 @@
-<x-layout>
+<x-layout title="Pomoc" description="Časté otázky o registrácii, zapisovaní na dni a absenciách v Cinemax Zmeny.">
     <div class="container mx-auto px-4 py-12 md:py-16">
 
-        <div id="accordion-modern" data-accordion="open" class="w-5/6 mx-auto bg-slate-900/50 rounded-2xl ring-1 ring-white/10 divide-y divide-slate-700">
+        <h1 class="mx-auto mb-6 w-full max-w-4xl text-2xl font-bold text-white">Pomoc</h1>
 
-            <h2 id="accordion-modern-heading-1">
-                <button type="button" class="group flex items-center justify-between w-full p-6 font-semibold rtl:text-right text-slate-100 hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors duration-300" data-accordion-target="#accordion-modern-body-1" aria-expanded="false" aria-controls="accordion-modern-body-1">
-                    <span class="flex items-center gap-3 text-lg">
-                        <i class="fa-solid fa-user-plus w-5 text-center text-indigo-400"></i>
-                        Registrácia
-                    </span>
-                    <svg data-accordion-icon class="w-4 h-4 shrink-0 transition-transform duration-300 rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                    </svg>
-                </button>
-            </h2>
-            <div id="accordion-modern-body-1" class="hidden" aria-labelledby="accordion-modern-heading-1">
-                <div class="p-6 md:p-8 text-slate-300 leading-relaxed">
-                    <h2 class="text-2xl font-bold mb-5 text-slate-100">Krok 1: Vyplnenie registračného formulára</h2>
-                    <p class="mb-5">Pre registráciu je potrebné vyplniť nasledujúce údaje:</p>
-                    <ul class="list-disc list-inside mb-6 space-y-2">
-                        <li><strong class="font-semibold text-slate-200">Meno</strong>: Zadajte svoje meno.</li>
-                        <li><strong class="font-semibold text-slate-200">Priezvisko</strong>: Zadajte svoje priezvisko.</li>
-                        <li><strong class="font-semibold text-slate-200">Email</strong>: Zadajte svoj email, ktorý bude slúžiť aj ako prihlasovacie meno.</li>
-                        <li><strong class="font-semibold text-slate-200">Heslo</strong>: Vytvorte si heslo, ktoré bude chrániť váš účet.</li>
-                    </ul>
-                    <p class="mb-8">Po vyplnení všetkých údajov kliknite na tlačidlo <strong class="font-semibold text-indigo-300 uppercase">"Registrovať"</strong>.</p>
+        <div x-data="{ activeAccordion: null }" class="w-full max-w-4xl mx-auto bg-neutral-900 rounded-lg border border-neutral-800 divide-y divide-neutral-800 shadow-sm overflow-hidden">
 
-                    <h2 class="text-2xl font-bold mb-5 text-slate-100">Krok 2: Čakanie na schválenie</h2>
-                    <p class="mb-8">Po úspešnom vyplnení registračného formulára bude vaša registrácia odoslaná na schválenie administrátorom. Tento proces môže chvíľu trvať, preto vás prosíme o trpezlivosť.</p>
-
-                    <h2 class="text-2xl font-bold mb-5 text-slate-100">Krok 3: Potvrdenie registrácie</h2>
-                    <p class="mb-5">Po schválení vašej registrácie administrátorom obdržíte informačný email, ktorý bude obsahovať potvrdenie, že vaša registrácia bola schválená.</p>
-
-                    <h2 class="text-2xl font-bold mb-5 text-slate-100">Krok 4: Prihlásenie a začiatok používania</h2>
-                    <p>Po obdržaní potvrdenia o schválení sa môžete prihlásiť na našu platformu pomocou vášho emailu a hesla, ktoré ste zadali pri registrácii. Teraz ste pripravení začať!</p>
-                </div>
-            </div>
-
-            <h2 id="accordion-modern-heading-2">
-                <button type="button" class="group flex items-center justify-between w-full p-6 font-semibold rtl:text-right text-slate-100 hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors duration-300" data-accordion-target="#accordion-modern-body-2" aria-expanded="false" aria-controls="accordion-modern-body-2">
-                    <span class="flex items-center gap-3 text-lg">
-                        <i class="fa-solid fa-calendar-days w-5 text-center text-indigo-400"></i>
-                        Zapisovanie na zmeny
-                    </span>
-                    <svg data-accordion-icon class="w-4 h-4 shrink-0 transition-transform duration-300 rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                    </svg>
-                </button>
-            </h2>
-            <div id="accordion-modern-body-2" class="hidden" aria-labelledby="accordion-modern-heading-2">
-                <div class="p-6 md:p-8 text-slate-300 leading-relaxed space-y-4">
-                    <p>Zapisovanie na zmeny funguje pomocou stlačenia tlačidla <strong class="font-semibold text-indigo-300 uppercase">"Zapísať"</strong> (prípadne <strong class="font-semibold text-indigo-300 uppercase">"Odpísať"</strong>). Po stlačení tlačidla sa vaše meno objaví pod daným dňom.</p>
-                    <p>Môžete tiež využiť textové pole <strong class="font-semibold text-slate-200">Extra Info</strong>, ktoré zabezpečuje dodatočné informácie o danom zápise (napr. ak môžete robiť od 15:00, resp. do 22:00 a podobne...).</p>
-                    <p>Máte možnosť si vybrať zmeny až niekoľko týždňov dopredu, čo vám umožňuje lepšie plánovanie.</p>
-                    <p>Ak vás nezaujíma, kto pracuje v daný deň, môžete si schovať mená zamestnancov. Táto funkcia vám spraví webovú aplikáciu prehľadnejšou.</p>
-                </div>
-            </div>
-
-            <h2 id="accordion-modern-heading-3">
-                <button type="button" class="group flex items-center justify-between w-full p-6 font-semibold rtl:text-right text-slate-100 hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors duration-300" data-accordion-target="#accordion-modern-body-3" aria-expanded="false" aria-controls="accordion-modern-body-3">
-                    <span class="flex items-center gap-3 text-lg">
-                        <i class="fa-solid fa-address-card w-5 text-center text-indigo-400"></i>
-                        Profil
-                    </span>
-                    <svg data-accordion-icon class="w-4 h-4 shrink-0 transition-transform duration-300 rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                    </svg>
-                </button>
-            </h2>
-            <div id="accordion-modern-body-3" class="hidden" aria-labelledby="accordion-modern-heading-3">
-                <div class="p-6 md:p-8 text-slate-300 leading-relaxed">
-                    <p class="mb-8">Profil sa objaví po kliknutí na vaše meno v pravej časti navigácie. V profile máte k dispozícii nasledujúce možnosti:</p>
-                    <h3 class="text-xl font-bold mb-4 text-slate-100">Pridanie absencie</h3>
-                    <ul class="list-disc list-inside mb-8 space-y-2">
-                        <li>Ak máte nejaký deň, kedy výhradne nechcete pracovať.</li>
-                        <li>Možnosť pridania absencie na viac ako jeden deň.</li>
-                        <li>Po týždni od dátumu skončenia platnosti absencie, je možné ju vymazať.</li>
-                    </ul>
-                    <h3 class="text-xl font-bold mb-4 text-slate-100">Nastavenia</h3>
-                    <p>V sekcii nastavení je aktuálne možnosť zmeny hesla.</p>
-                </div>
-            </div>
-
-            <h2 id="accordion-modern-heading-5">
-                <button type="button" class="group flex items-center justify-between w-full p-6 font-semibold rtl:text-right text-slate-100 hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors duration-300" data-accordion-target="#accordion-modern-body-5" aria-expanded="false" aria-controls="accordion-modern-body-5">
-                    <span class="flex items-center gap-3 text-lg">
-                        <i class="fa-solid fa-wrench w-5 text-center text-indigo-400"></i>
-                        Nahlásenie chyby
-                    </span>
-                    <svg data-accordion-icon class="w-4 h-4 shrink-0 transition-transform duration-300 rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                    </svg>
-                </button>
-            </h2>
-            <div id="accordion-modern-body-5" class="hidden" aria-labelledby="accordion-modern-heading-5">
-                <div class="p-6 md:p-8 text-slate-300 leading-relaxed">
-                    <p class="mb-5">Ak narazíte na chybu, kliknite na váš profil a následne na "Nahlásiť chybu". Objaví sa formulár, kde je potrebné vyplniť nasledujúce údaje:</p>
-                    <ul class="list-disc list-inside mb-6 space-y-2">
-                        <li><strong class="font-semibold text-slate-200">Predmet</strong>: Uveďte krátky a výstižný predmet chyby.</li>
-                        <li><strong class="font-semibold text-slate-200">Kde sa to stalo</strong>: Špecifikujte časť stránky, kde sa chyba objavila.</li>
-                        <li><strong class="font-semibold text-slate-200">Popis chyby</strong>: Popíšte, ako chyba nastala, čo ste robili, keď sa objavila.</li>
-                        <li><strong class="font-semibold text-slate-200">Priložte obrázok chyby (voliteľné)</strong>: Môžete priložiť snímku obrazovky.</li>
-                    </ul>
-                    <p class="mb-5">Po vyplnení formulára kliknite na tlačidlo "Odoslať".</p>
-                    <p>Ďakujeme za vašu spoluprácu pri zlepšovaní našej platformy!</p>
-                </div>
-            </div>
-
-            @if(auth()->user() && auth()->user()->hasRole(config('constants.roles.admin')))
-                <h2 id="accordion-modern-heading-4">
-                    <button type="button" class="group flex items-center justify-between w-full p-6 font-semibold rtl:text-right text-slate-100 hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors duration-300" data-accordion-target="#accordion-modern-body-4" aria-expanded="false" aria-controls="accordion-modern-body-4">
+            {{-- 1. Registrácia --}}
+            <div>
+                <h2>
+                    <button
+                        type="button"
+                        @click="activeAccordion = (activeAccordion === 1 ? null : 1)"
+                        :aria-expanded="(activeAccordion === 1).toString()"
+                        class="group flex items-center justify-between w-full p-6 font-semibold text-neutral-100 hover:bg-neutral-800/60 focus:outline-none transition-colors duration-200"
+                    >
                         <span class="flex items-center gap-3 text-lg">
-                            <i class="fa-solid fa-book-bible w-5 text-center text-indigo-400"></i>
-                            Administrátor
+                            <i class="fa-solid fa-user-plus fa-fw text-brand-400" aria-hidden="true"></i>
+                            Registrácia
                         </span>
-                        <svg data-accordion-icon class="w-4 h-4 shrink-0 transition-transform duration-300 rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                        </svg>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-neutral-400 transition-transform duration-200" :class="{ 'rotate-180': activeAccordion === 1 }"></i>
                     </button>
                 </h2>
-                <div id="accordion-modern-body-4" class="hidden" aria-labelledby="accordion-modern-heading-4">
-                    <div class="p-6 md:p-8 text-slate-300 leading-relaxed">
-                        <p class="mb-8">Ako administrátor máte na celej stránke viac možností ako klasický používateľ.</p>
-                        <h3 class="text-xl font-bold mb-4 text-slate-100">Spravovanie používateľov</h3>
-                        <ul class="list-disc list-inside mb-8 space-y-2">
-                            <li><strong>Vytvorenie nového používateľa</strong>: Po vyplnení údajov sa mu odošle email na reset hesla.</li>
-                            <li><strong>Spravovanie aktuálnych používateľov</strong>: Môžete meniť základné údaje (email, meno) a ich <strong>ROLU</strong>.</li>
-                            <li><strong>Počet novo registrovaných</strong>: Vedľa profilu sa zobrazuje počet používateľov čakajúcich na overenie.</li>
-                        </ul>
+                <div x-show="activeAccordion === 1" style="display: none;">
 
-                        <h3 class="text-xl font-bold mb-4 text-slate-100">Zapisovanie na zmeny</h3>
-                        <ul class="list-disc list-inside mb-6 space-y-2">
-                            <li><strong>Zamkni</strong>: Zamkne zvolený týždeň a vygeneruje nové týždne, ak je to potrebné.</li>
-                            <li><strong>Excel</strong>: Vytvorí excel export daného týždňa s rozpisom ľudí a počtami zmien.</li>
-                            <li><strong>Súbory</strong>: Možnosť nahrať, stiahnuť, zviditeľniť alebo zmazať súbory pre brigádnikov.</li>
-                        </ul>
-                        <p class="mb-8">V dolnej časti vidíte <strong>počet zapísaných ľudí a aktívne absencie</strong> pre daný týždeň.</p>
+                    <div class="p-6 md:p-8 text-neutral-300 leading-relaxed border-t border-neutral-800 bg-neutral-950 space-y-5">
+                        <div>
+                            <h3 class="text-xl font-bold text-neutral-100 mb-2">Krok 1: Registrácia</h3>
+                            <p class="mb-3 text-sm">Vyplň registračný formulár. Ak aplikáciu používa viac kín, vyber aj svoje kino.</p>
+                            <ul class="list-disc list-inside space-y-1.5 text-sm text-neutral-300 pl-2">
+                                <li><strong class="font-semibold text-white">Meno</strong>: Zadaj svoje meno.</li>
+                                <li><strong class="font-semibold text-white">Priezvisko</strong>: Zadaj svoje priezvisko.</li>
+                                <li><strong class="font-semibold text-white">E-mail</strong>: Zadaj svoj e-mail – slúži ako prihlasovacie meno.</li>
+                                <li><strong class="font-semibold text-white">Heslo</strong>: Vytvor si heslo (aspoň 8&nbsp;znakov) a&nbsp;zopakuj ho.</li>
+                            </ul>
+                        </div>
 
-                        <h3 class="text-xl font-bold mb-4 text-slate-100">Absencie</h3>
-                        <p>V sekcii absencie vo vašom profile vidíte aktívne aj vypršané absencie všetkých používateľov.</p>
+                        <div>
+                            <h3 class="text-xl font-bold text-neutral-100 mb-2">Krok 2: Potvrdenie e-mailu</h3>
+                            <p class="text-sm">Na zadanú adresu ti príde e-mail s&nbsp;odkazom. Klikni naň a&nbsp;potvrď tak svoj e-mail. Ak e-mail nevidíš, pozri sa aj do spamu alebo si ho nechaj poslať znova.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-bold text-neutral-100 mb-2">Krok 3: Schválenie manažérom</h3>
+                            <p class="text-sm">Po potvrdení e-mailu tvoju registráciu skontroluje manažér kina. Hneď ako ju schváli, príde ti e-mail a&nbsp;môžeš sa prihlásiť a&nbsp;zapisovať sa na dni.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 2. Zapisovanie na dni --}}
+            <div>
+                <h2>
+                    <button
+                        type="button"
+                        @click="activeAccordion = (activeAccordion === 2 ? null : 2)"
+                        :aria-expanded="(activeAccordion === 2).toString()"
+                        class="group flex items-center justify-between w-full p-6 font-semibold text-neutral-100 hover:bg-neutral-800/60 focus:outline-none transition-colors duration-200"
+                    >
+                        <span class="flex items-center gap-3 text-lg">
+                            <i class="fa-solid fa-calendar-days fa-fw text-brand-400" aria-hidden="true"></i>
+                            Zapisovanie na dni
+                        </span>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-neutral-400 transition-transform duration-200" :class="{ 'rotate-180': activeAccordion === 2 }"></i>
+                    </button>
+                </h2>
+                <div x-show="activeAccordion === 2" style="display: none;">
+                    <div class="p-6 md:p-8 text-neutral-300 leading-relaxed border-t border-neutral-800 bg-neutral-950 space-y-4 text-sm">
+                        <p>Na deň sa zapíšeš tlačidlom <strong class="font-semibold text-brand-400">„Zapísať sa“</strong> pri danom dni. Tvoje meno sa potom zobrazí pri dni a&nbsp;tlačidlo sa zmení na <strong class="font-semibold text-brand-400">„Zapísaný“</strong>. Ak sa chceš odpísať, klikni naň znova. Na mobile sa tlačidlo najprv zmení na „Ťukni znova na odpísanie“ – ťukni ešte raz a&nbsp;si odpísaný.</p>
+                        <p>Do poľa <strong class="font-semibold text-white">Poznámka</strong> môžeš spresniť, kedy môžeš (napr. <em>od 15:00</em> alebo <em>do 22:00</em>). Poznámka sa pridá ku dňom, na ktoré sa zapíšeš odteraz – už existujúce zápisy nezmení.</p>
+                        <p>Zapisovať sa môžeš na viacero týždňov dopredu – koľko, určuje kino.</p>
+                        <p><strong class="font-semibold text-white">Zamknutý týždeň</strong>: Keď manažér týždeň zamkne, pod výberom týždňa uvidíš „Týždeň je zamknutý – zápisy sa už nedajú meniť.“ Na dni v&nbsp;takom týždni sa už nemôžeš zapísať ani z&nbsp;nich odpísať. Ak potrebuješ niečo zmeniť, obráť sa na manažéra.</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. Absencie --}}
+            <div>
+                <h2>
+                    <button
+                        type="button"
+                        @click="activeAccordion = (activeAccordion === 3 ? null : 3)"
+                        :aria-expanded="(activeAccordion === 3).toString()"
+                        class="group flex items-center justify-between w-full p-6 font-semibold text-neutral-100 hover:bg-neutral-800/60 focus:outline-none transition-colors duration-200"
+                    >
+                        <span class="flex items-center gap-3 text-lg">
+                            <i class="fa-solid fa-umbrella-beach fa-fw text-brand-400" aria-hidden="true"></i>
+                            Absencie
+                        </span>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-neutral-400 transition-transform duration-200" :class="{ 'rotate-180': activeAccordion === 3 }"></i>
+                    </button>
+                </h2>
+                <div x-show="activeAccordion === 3" style="display: none;">
+                    <div class="p-6 md:p-8 text-neutral-300 leading-relaxed border-t border-neutral-800 bg-neutral-950 space-y-4 text-sm">
+                        <p>Ak v&nbsp;niektoré dni nemôžeš pracovať, nahlás absenciu v&nbsp;sekcii <strong class="font-semibold text-white">Absencie</strong> tlačidlom „Pridať absenciu“. Pri jednorazovej absencii vyber v&nbsp;kalendári prvý a&nbsp;posledný deň, uveď dôvod a&nbsp;klikni na „Nahlásiť absenciu“. Ak nemôžeš pravidelne, napríklad každý utorok kvôli škole, prepni na „Každý týždeň“, vyber deň v&nbsp;týždni a&nbsp;v&nbsp;kalendári obdobie, odkedy dokedy to platí. Na dni s&nbsp;nahlásenou absenciou sa nedá zapísať – v&nbsp;otvorenom týždni ich spoznáš podľa označenia „Absencia“ namiesto tlačidla.</p>
+                        <p>Absenciu treba nahlásiť vopred – aspoň toľko dní, koľko určí kino (nastavenie „Uzávierka absencií“). Na skoršie dni sa dohodni s&nbsp;manažérom.</p>
+                        <p>Ak sa ti plány zmenia, absenciu ukonči tlačidlom „Deaktivovať“. Neaktívnu absenciu môžeš neskôr vymazať.</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 4. Pre manažérov --}}
+            @can('lock', \App\Models\Assignment::class)
+                <div>
+                    <h2>
+                        <button
+                            type="button"
+                            @click="activeAccordion = (activeAccordion === 4 ? null : 4)"
+                        :aria-expanded="(activeAccordion === 4).toString()"
+                            class="group flex items-center justify-between w-full p-6 font-semibold text-neutral-100 hover:bg-neutral-800/60 focus:outline-none transition-colors duration-200"
+                        >
+                            <span class="flex items-center gap-3 text-lg">
+                                <i class="fa-solid fa-shield-halved fa-fw text-brand-400" aria-hidden="true"></i>
+                                Pre manažérov
+                            </span>
+                            <i aria-hidden="true" class="fa-solid fa-chevron-down text-neutral-400 transition-transform duration-200" :class="{ 'rotate-180': activeAccordion === 4 }"></i>
+                        </button>
+                    </h2>
+                    <div x-show="activeAccordion === 4" style="display: none;">
+                        <div class="p-6 md:p-8 text-neutral-300 leading-relaxed border-t border-neutral-800 bg-neutral-950 space-y-4 text-sm">
+                            <h3 class="text-lg font-bold text-neutral-100">Spravovanie používateľov</h3>
+                            <ul class="list-disc list-inside space-y-1.5 text-neutral-300 pl-2">
+                                <li><strong>Schvaľovanie registrácií</strong>: Keď nový používateľ potvrdí svoj e-mail, zobrazí sa v&nbsp;sekcii „Používatelia“ ako „Čaká na schválenie“. Po schválení mu príde e-mail a&nbsp;môže sa prihlásiť.</li>
+                                <li><strong>Vytvorenie používateľa</strong>: Pošle e-mail s&nbsp;odkazom na nastavenie hesla (platí 24&nbsp;hodín).</li>
+                                <li><strong>Správa členov</strong>: Úprava údajov a&nbsp;rolí, deaktivácia účtu.</li>
+                            </ul>
+
+                            <h3 class="text-lg font-bold text-neutral-100 pt-2">Spravovanie týždňov</h3>
+                            <ul class="list-disc list-inside space-y-1.5 text-neutral-300 pl-2">
+                                <li><strong>Zamknutie týždňa</strong>: Tlačidlo „Zamknúť týždeň“ (a&nbsp;„Odomknúť týždeň“) – zápisy sa už nedajú meniť. Brigádnici sa potom nemôžu zapísať ani odpísať, ty zápisy upraviť stále môžeš (napr. niekoho odstrániť krížikom „×“ vedľa mena).</li>
+                                <li><strong>Losovanie</strong>: Prepínač „Zobraziť voľných na losovanie“ ukáže pri každom dni zoznam „K&nbsp;dispozícii na losovanie“ – aktívnych brigádnikov, ktorí v&nbsp;ten deň nie sú zapísaní a&nbsp;nemajú absenciu.</li>
+                                <li><strong>Excel</strong>: Stiahne týždeň – každý deň v&nbsp;samostatnom stĺpci so zapísanými („Priezvisko M. (poznámka)“) a&nbsp;na druhom hárku „Počet dní“ počet dní, na ktoré sa kto zapísal.</li>
+                                <li><strong>Správa kina</strong>: V&nbsp;menu pod tvojím menom – názov kina, začiatok týždňa, počet týždňov dopredu, uzávierka absencií a&nbsp;ako dlho sa uchováva neaktívna absencia.</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             @endif
+
         </div>
+
+        <p class="mx-auto mt-6 w-full max-w-4xl text-sm text-neutral-300">
+            Nenašiel si odpoveď alebo niečo nefunguje, ako má?
+            <a href="{{ route('bug-report.create') }}" class="font-semibold text-brand-300 underline underline-offset-2 hover:text-white">Nahlás mi chybu</a>
+            – aj bez prihlásenia.
+        </p>
+
     </div>
 </x-layout>
+
