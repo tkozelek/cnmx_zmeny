@@ -59,7 +59,7 @@
                             aria-describedby="team_id-hint @error('team_id') team_id-error @enderror"
                             @error('team_id') aria-invalid="true" @enderror
                             @class([
-                                'min-h-12 w-full cursor-pointer appearance-none rounded-xl border bg-neutral-900 py-3 pl-11 pr-10 text-base text-white transition-all duration-200 hover:border-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 sm:text-sm',
+                                'min-h-12 w-full cursor-pointer appearance-none rounded-xl border bg-neutral-900 py-3 pl-11 pr-10 text-base text-white transition duration-200 hover:border-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 sm:text-sm',
                                 'border-rose-500/70' => $errors->has('team_id'),
                                 'border-neutral-500' => ! $errors->has('team_id'),
                             ])
@@ -87,7 +87,6 @@
                 <x-form-input
                     type="password"
                     name="password"
-                    placeholder="••••••••"
                     autocomplete="new-password"
                     label="Heslo"
                     hint="Aspoň 8 znakov."
@@ -98,7 +97,6 @@
                 <x-form-input
                     type="password"
                     name="password_confirmation"
-                    placeholder="••••••••"
                     autocomplete="new-password"
                     id="password_confirmation"
                     label="Potvrď heslo"

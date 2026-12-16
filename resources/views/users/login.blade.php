@@ -1,5 +1,5 @@
 <x-layout title="Prihlásenie" description="Prihlás sa do portálu pracovných zmien Cinemax.">
-    <x-auth-card title="Vitaj späť" subtitle="Prihlás sa do portálu pracovných zmien Cinemax.">
+    <x-auth-card title="Prihlásenie" subtitle="Prihlás sa do portálu pracovných zmien Cinemax.">
         <form class="flex flex-col gap-6" action="{{ route('login.auth') }}" method="POST">
             @csrf
 
@@ -25,7 +25,6 @@
                 name="password"
                 autocomplete="current-password"
                 label="Heslo"
-                placeholder="••••••••"
                 icon="fa-lock"
                 enterkeyhint="go"
                 required

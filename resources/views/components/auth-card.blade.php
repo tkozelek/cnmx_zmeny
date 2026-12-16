@@ -1,8 +1,6 @@
 @props(['title', 'subtitle', 'wide' => false])
 
-<div class="relative isolate flex w-full flex-1 justify-center bg-neutral-950 px-4 py-10 sm:items-center sm:py-16">
-    <div class="auth-backdrop" aria-hidden="true"></div>
-
+<div class="flex w-full flex-1 justify-center bg-neutral-950 px-4 py-10 sm:items-center sm:py-16">
     <div @class(['w-full', 'max-w-md' => ! $wide, 'max-w-lg' => $wide])>
         <div class="mb-6 text-center sm:mb-8">
             <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ $title }}</h1>

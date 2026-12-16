@@ -31,9 +31,9 @@
 
     <div id="hero-content" class="container relative mx-auto px-4 pb-24 pt-16 sm:pb-32">
         <h1 class="mx-auto max-w-5xl text-[2.375rem] font-extrabold leading-[1.05] tracking-tight text-neutral-50 sm:text-6xl lg:text-7xl">
-            @foreach($headline as $i => [$word, $isAccent])
+            @foreach($headline as $i => $word)
                 @if($i === 3)<br>@endif
-                <span class="split-word"><span class="split-word-inner {{ $isAccent ? 'text-brand-400' : '' }}" style="--i: {{ $i }}">{{ $word }}</span></span>
+                <span class="split-word"><span class="split-word-inner" style="--i: {{ $i }}">{{ $word }}</span></span>
             @endforeach
         </h1>
 
