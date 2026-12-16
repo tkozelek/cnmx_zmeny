@@ -26,10 +26,10 @@
                 <span class="sr-only">(kozelek.sk, otvorí sa v novom okne)</span>
             </a>
         </p>
-        <nav aria-label="Pätička" class="flex gap-3">
-            <a href="{{ route('help') }}" class="inline-flex min-h-10 items-center px-1 hover:text-white">Pomoc</a>
-            <a href="{{ route('bug-report.create') }}" class="inline-flex min-h-10 items-center px-1 hover:text-white">Nahlásiť chybu</a>
-            <a href="{{ route('privacy') }}" class="inline-flex min-h-10 items-center px-1 hover:text-white">Ochrana osobných údajov</a>
+        <nav aria-label="Pätička" class="flex flex-wrap justify-center gap-x-3">
+            <a href="{{ route('help') }}" class="inline-flex min-h-10 items-center whitespace-nowrap px-1 hover:text-white">Pomoc</a>
+            <a href="{{ route('bug-report.create') }}" class="inline-flex min-h-10 items-center whitespace-nowrap px-1 hover:text-white">Nahlásiť chybu</a>
+            <a href="{{ route('privacy') }}" class="inline-flex min-h-10 items-center whitespace-nowrap px-1 hover:text-white">Ochrana osobných údajov</a>
         </nav>
     </div>
 </footer>

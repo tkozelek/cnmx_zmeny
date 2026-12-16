@@ -16,11 +16,8 @@ class WelcomeComposer
         $weekEnd = $weekStart->addDays(6);
 
         $view->with([
-            // One entry per word, so each can slide up from behind its own mask; `true` paints it in the brand color.
-            'headline' => [
-                ['Tvoje', false], ['zmeny', false], ["v\u{00A0}kine,", false],
-                ['na', true], ['jedno', true], ['ťuknutie.', true],
-            ],
+            // One entry per word, so each can slide up from behind its own mask.
+            'headline' => ['Tvoje', 'zmeny', "v\u{00A0}kine,", 'na', 'jedno', 'ťuknutie.'],
             'registrationSteps' => [
                 ['icon' => 'fa-user-plus', 'title' => 'Založíš si účet', 'text' => 'Vyplníš krátky formulár: meno, e-mail, heslo.'],
                 ['icon' => 'fa-envelope-circle-check', 'title' => 'Potvrdíš e-mail', 'text' => 'Klikneš na odkaz, ktorý ti pošleme, aby sme vedeli, že účet je tvoj.'],

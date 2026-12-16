@@ -5,37 +5,29 @@ namespace App\Services;
 use App\Models\Team;
 use App\Models\WeekLock;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 
 class WeekLockPolicy
 {
     public function __construct(private readonly WeekService $weeks) {}
 
-    /**
-     * The nearest week people can still sign up for: steps past every locked week from the
-     * current one on. If the whole week_lookahead is locked, lands back on the current week.
-     */
+    /** The week after the last locked one, never a week already under way, nor past week_lookahead. */
     public function defaultUnlockedWeek(Team $team): CarbonImmutable
     {
-        $currentWeek = $this->weeks->start($team, CarbonImmutable::now());
-        $lastWeek = $this->weeks->lastOpenWeek($team);
+        $today = CarbonImmutable::today();
+        $currentWeek = $this->weeks->start($team, $today);
+        $earliest = $currentWeek->lt($today) ? $currentWeek->addWeek() : $currentWeek;
 
         // Team passed explicitly, as in WeekLock::locked() - the scope would answer for the wrong team in console/tests.
-        $lockedWeekStarts = WeekLock::query()
+        // No is_locked filter: a row survives an unlock only for a published rozpis, so that week was locked too.
+        $lastLocked = WeekLock::query()
             ->withoutGlobalScope('team')
             ->where('team_id', $team->id)
-            ->where('is_locked', true)
-            ->whereBetween('week_start', [$currentWeek->toDateString(), $lastWeek->toDateString()])
-            ->pluck('week_start')
-            ->map(fn (CarbonInterface $weekStart): string => $weekStart->toDateString())
-            ->all();
+            ->max('week_start');
 
-        for ($week = $currentWeek; $week->lte($lastWeek); $week = $week->addWeek()) {
-            if (! in_array($week->toDateString(), $lockedWeekStarts, true)) {
-                return $week;
-            }
-        }
+        $afterLastLocked = $lastLocked === null
+            ? $earliest
+            : $this->weeks->start($team, CarbonImmutable::parse($lastLocked))->addWeek();
 
-        return $currentWeek;
+        return $this->weeks->clampForward($team, $afterLastLocked->max($earliest));
     }
 }

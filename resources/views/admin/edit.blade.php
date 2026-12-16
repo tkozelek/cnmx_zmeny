@@ -77,7 +77,7 @@
                             name="role"
                             id="roles"
                             @error('role') aria-invalid="true" aria-describedby="roles-error" @enderror
-                            class="w-full min-h-12 px-4 py-3 pl-11 rounded-xl bg-neutral-900 border border-neutral-500 text-white transition-all duration-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/60 focus:border-brand-500 hover:border-neutral-400 appearance-none cursor-pointer"
+                            class="w-full min-h-12 px-4 py-3 pl-11 rounded-xl bg-neutral-900 border border-neutral-500 text-white transition duration-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/60 focus:border-brand-500 hover:border-neutral-400 appearance-none cursor-pointer"
                         >
                             @isset($roles)
                                 @foreach($roles as $role)

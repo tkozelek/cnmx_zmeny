@@ -65,7 +65,7 @@
                                         @error('week_start_day') aria-invalid="true" @enderror
                                         @disabled(! $canEdit)
                                         required
-                                        class="w-full min-h-12 px-4 py-3 pl-11 rounded-xl bg-neutral-900 border border-neutral-500 text-white placeholder-neutral-400 transition-all duration-200 text-base sm:text-sm focus:outline-none focus:border-brand-500 hover:border-neutral-400 appearance-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                        class="w-full min-h-12 px-4 py-3 pl-11 rounded-xl bg-neutral-900 border border-neutral-500 text-white placeholder-neutral-400 transition duration-200 text-base sm:text-sm focus:outline-none focus:border-brand-500 hover:border-neutral-400 appearance-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
                                         @foreach($weekDays as $dayValue => $dayName)
                                             <option value="{{ $dayValue }}" @selected(old('week_start_day', $settings->week_start_day) == $dayValue)>
