@@ -12,26 +12,30 @@ class WeekLockPolicy
     public function __construct(private readonly WeekService $weeks) {}
 
     /**
-     * The nearest week people can still sign up for: steps past every locked week from the
-     * current one on. If the whole week_lookahead is locked, lands back on the current week.
+     * The nearest week still open for sign-ups. Locking a week (usually on the Tuesday its rozpis is made)
+     * moves everyone on to the next one; a week already under way is skipped. With the whole
+     * week_lookahead locked there is nothing to sign up for, so it lands on the current week.
      */
     public function defaultUnlockedWeek(Team $team): CarbonImmutable
     {
-        $currentWeek = $this->weeks->start($team, CarbonImmutable::now());
+        $today = CarbonImmutable::today();
+        $currentWeek = $this->weeks->start($team, $today);
         $lastWeek = $this->weeks->lastOpenWeek($team);
 
         // Team passed explicitly, as in WeekLock::locked() - the scope would answer for the wrong team in console/tests.
-        $lockedWeekStarts = WeekLock::query()
+        // No is_locked filter: a row survives an unlock only for a published rozpis - that week is already planned.
+        $plannedWeekStarts = WeekLock::query()
             ->withoutGlobalScope('team')
             ->where('team_id', $team->id)
-            ->where('is_locked', true)
             ->whereBetween('week_start', [$currentWeek->toDateString(), $lastWeek->toDateString()])
             ->pluck('week_start')
             ->map(fn (CarbonInterface $weekStart): string => $weekStart->toDateString())
             ->all();
 
-        for ($week = $currentWeek; $week->lte($lastWeek); $week = $week->addWeek()) {
-            if (! in_array($week->toDateString(), $lockedWeekStarts, true)) {
+        $firstWeek = $currentWeek->lt($today) ? $currentWeek->addWeek() : $currentWeek;
+
+        for ($week = $firstWeek; $week->lte($lastWeek); $week = $week->addWeek()) {
+            if (! in_array($week->toDateString(), $plannedWeekStarts, true)) {
                 return $week;
             }
         }

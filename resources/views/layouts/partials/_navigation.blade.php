@@ -11,7 +11,7 @@
             <button
                 type="button"
                 @click.stop="openn = !openn"
-                class="lg:hidden relative z-[60] p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-neutral-800 transition"
+                class="lg:hidden relative z-[60] min-w-11 p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-neutral-800 transition"
                 aria-label="Otvoriť menu"
                 :aria-label="openn ? 'Zavrieť menu' : 'Otvoriť menu'"
                 :aria-expanded="openn.toString()"

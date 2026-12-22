@@ -25,7 +25,6 @@
             <x-form-input
                 type="password"
                 name="password"
-                placeholder="••••••••"
                 autocomplete="new-password"
                 label="Nové heslo"
                 icon="fa-key"
@@ -36,7 +35,6 @@
             <x-form-input
                 type="password"
                 name="password_confirmation"
-                placeholder="••••••••"
                 autocomplete="new-password"
                 label="Nové heslo znova"
                 icon="fa-check-double"

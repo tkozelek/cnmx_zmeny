@@ -382,54 +382,6 @@ body {
     .field-row > .field > .field__error { grid-row: 4; }
 }
 
-.auth-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-/* Radial gradients rather than filter: blur(), which is expensive to animate on phones. */
-.auth-backdrop::before,
-.auth-backdrop::after {
-    content: '';
-    position: absolute;
-    border-radius: 9999px;
-    animation: auth-drift 26s ease-in-out infinite alternate;
-}
-
-.auth-backdrop::before {
-    top: -6rem;
-    left: calc(50% - 38rem);
-    width: 44rem;
-    height: 44rem;
-    background: radial-gradient(closest-side, rgb(var(--color-brand-500) / 0.16), rgb(var(--color-brand-500) / 0.08) 40%, rgb(var(--color-brand-500) / 0.025) 72%, transparent);
-}
-
-.auth-backdrop::after {
-    bottom: -10rem;
-    left: calc(50% - 2rem);
-    width: 40rem;
-    height: 40rem;
-    background: radial-gradient(closest-side, rgb(var(--color-brand-700) / 0.22), rgb(var(--color-brand-700) / 0.11) 40%, rgb(var(--color-brand-700) / 0.035) 72%, transparent);
-    animation-duration: 32s;
-    animation-direction: alternate-reverse;
-}
-
-@keyframes auth-drift {
-    to {
-        translate: 3rem 2.5rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .auth-backdrop::before,
-    .auth-backdrop::after {
-        animation: none;
-    }
-}
-
 .cta-button {
     transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
 }

@@ -32,7 +32,7 @@
                             aria-describedby="description-hint @error('description') description-error @enderror"
                             @error('description') aria-invalid="true" @enderror
                             @class([
-                                'w-full px-4 py-3 rounded-xl bg-neutral-900 border text-white placeholder-neutral-400 transition-all duration-200 text-base sm:text-sm',
+                                'w-full px-4 py-3 rounded-xl bg-neutral-900 border text-white placeholder-neutral-400 transition duration-200 text-base sm:text-sm',
                                 'border-rose-500/70' => $errors->has('description'),
                                 'border-neutral-500' => ! $errors->has('description'),
                                 'focus:outline-none focus:border-brand-500 hover:border-neutral-400',
