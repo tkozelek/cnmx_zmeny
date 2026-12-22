@@ -132,6 +132,61 @@ class CalendarPageTest extends TestCase
             ->assertSee(SlovakDate::full($currentWeek));
     }
 
+    public function test_default_landing_page_moves_on_when_the_rozpis_week_is_locked_on_tuesday(): void
+    {
+        $team = $this->tenant();
+        $user = $this->member($team);
+        $team->weekLocks()->create(['week_start' => '2026-12-17']);
+
+        $opensOn = function (string $now, string $weekStart) use ($user): void {
+            $this->travelTo(CarbonImmutable::parse($now));
+            $this->actingAs($user)
+                ->get(route('calendar.index'))
+                ->assertOk()
+                ->assertViewHas('weekStart', fn (CarbonImmutable $shown): bool => $shown->toDateString() === $weekStart);
+        };
+
+        // Until Tuesday's lock people sign up for Thursday 24. 12. - Wednesday 30. 12.
+        $opensOn('2026-12-17 10:00', '2026-12-24');
+        $opensOn('2026-12-22 10:00', '2026-12-24');
+        // A late rozpis keeps that week open.
+        $opensOn('2026-12-23 10:00', '2026-12-24');
+
+        $team->weekLocks()->create(['week_start' => '2026-12-24']);
+
+        $opensOn('2026-12-22 18:00', '2026-12-31');
+        $opensOn('2026-12-24 10:00', '2026-12-31');
+        $opensOn('2026-12-29 10:00', '2026-12-31');
+    }
+
+    public function test_default_landing_page_ignores_a_week_locked_far_ahead(): void
+    {
+        $team = $this->tenant();
+        $this->travelTo(CarbonImmutable::parse('2026-12-22 10:00'));
+
+        $team->weekLocks()->create(['week_start' => app(WeekService::class)->lastOpenWeek($team)->toDateString()]);
+
+        $this->actingAs($this->member($team))
+            ->get(route('calendar.index'))
+            ->assertOk()
+            ->assertViewHas('weekStart', fn (CarbonImmutable $shown): bool => $shown->toDateString() === '2026-12-24')
+            ->assertSee('Zapísať');
+    }
+
+    public function test_this_week_link_opens_the_week_under_way(): void
+    {
+        $team = $this->tenant();
+        $this->travelTo(CarbonImmutable::parse('2026-12-22 10:00'));
+
+        $url = $this->actingAs($this->member($team))
+            ->get(route('calendar.index'))
+            ->viewData('weekPickerOptions')['currentWeekUrl'];
+
+        $this->get($url)
+            ->assertOk()
+            ->assertViewHas('weekStart', fn (CarbonImmutable $shown): bool => $shown->toDateString() === '2026-12-17');
+    }
+
     public function test_a_mid_week_url_resolves_to_the_containing_week(): void
     {
         $team = $this->tenant();

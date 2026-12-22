@@ -5,29 +5,41 @@ namespace App\Services;
 use App\Models\Team;
 use App\Models\WeekLock;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 
 class WeekLockPolicy
 {
     public function __construct(private readonly WeekService $weeks) {}
 
-    /** The week after the last locked one, never a week already under way, nor past week_lookahead. */
+    /**
+     * The nearest week still open for sign-ups. Locking a week (usually on the Tuesday its rozpis is made)
+     * moves everyone on to the next one; a week already under way is skipped. With the whole
+     * week_lookahead locked there is nothing to sign up for, so it lands on the current week.
+     */
     public function defaultUnlockedWeek(Team $team): CarbonImmutable
     {
         $today = CarbonImmutable::today();
         $currentWeek = $this->weeks->start($team, $today);
-        $earliest = $currentWeek->lt($today) ? $currentWeek->addWeek() : $currentWeek;
+        $lastWeek = $this->weeks->lastOpenWeek($team);
 
         // Team passed explicitly, as in WeekLock::locked() - the scope would answer for the wrong team in console/tests.
-        // No is_locked filter: a row survives an unlock only for a published rozpis, so that week was locked too.
-        $lastLocked = WeekLock::query()
+        // No is_locked filter: a row survives an unlock only for a published rozpis - that week is already planned.
+        $plannedWeekStarts = WeekLock::query()
             ->withoutGlobalScope('team')
             ->where('team_id', $team->id)
-            ->max('week_start');
+            ->whereBetween('week_start', [$currentWeek->toDateString(), $lastWeek->toDateString()])
+            ->pluck('week_start')
+            ->map(fn (CarbonInterface $weekStart): string => $weekStart->toDateString())
+            ->all();
 
-        $afterLastLocked = $lastLocked === null
-            ? $earliest
-            : $this->weeks->start($team, CarbonImmutable::parse($lastLocked))->addWeek();
+        $firstWeek = $currentWeek->lt($today) ? $currentWeek->addWeek() : $currentWeek;
 
-        return $this->weeks->clampForward($team, $afterLastLocked->max($earliest));
+        for ($week = $firstWeek; $week->lte($lastWeek); $week = $week->addWeek()) {
+            if (! in_array($week->toDateString(), $plannedWeekStarts, true)) {
+                return $week;
+            }
+        }
+
+        return $currentWeek;
     }
 }

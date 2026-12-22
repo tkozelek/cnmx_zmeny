@@ -57,7 +57,7 @@ class CalendarController extends Controller
                 'weekPickerOptions' => [
                     'maxDate' => $this->weeks->end($this->weeks->lastOpenWeek($team))->toDateString(),
                     'weekUrl' => route('calendar.show', ['date' => '__DATE__']),
-                    'currentWeekUrl' => route('calendar.index'),
+                    'currentWeekUrl' => route('calendar.show', ['date' => CarbonImmutable::today()->toDateString()]),
                 ],
                 'previousWeek' => $this->weeks->previous($weekStart),
 
